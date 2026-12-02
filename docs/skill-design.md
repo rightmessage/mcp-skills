@@ -16,6 +16,7 @@ RightMessage can collect answers, infer useful context, route visitors, adapt pa
 - **System Flows** run always-on page-view logic without a widget. Core skills stay generic: they never depend on Senja or any other optional integration, because most accounts will not connect one. Built-in integrations whose tools ship in the core catalog (the ads report, segment revenue) may appear in core skills when used only if connected, and platforms may be named as examples. Integration-specific steps live in an add-on skill loaded only when that integration is connected.
 - **Paid traffic** is separate because validating the arrival signal and preserving the ad promise are substantial tasks before any page variant should be built.
 - **Email personalization** turns collected information into an actual follow-up artifact without pretending to send it.
+- **Lead alerts** turns one RightMessage lead-alert email into a researched outreach recommendation the human sends. **High-intent visitors** finds those people and sets up the rules. Neither skill sends email.
 - **Optimization** evaluates a defined implementation and its measurement; it does not create a large backlog of speculative segments.
 
 Each skill contains enough safety context to work alone. Larger libraries and one-skill-per-tool wrappers would add selection overhead without improving the customer outcome.

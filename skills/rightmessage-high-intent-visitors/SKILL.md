@@ -1,11 +1,11 @@
 ---
 name: rightmessage-high-intent-visitors
-description: Find identified RightMessage visitors (known contacts in the CRM or ESP) who showed buying intent, such as viewing pricing, demo, booking, or checkout pages, without completing the matching conversion, and suggest a next step for each. Use for a one-off review, or set up Lead alert rules so sales hears about these people as they happen.
+description: Find identified RightMessage visitors (known contacts in the CRM or ESP) who showed buying intent, such as viewing pricing, demo, booking, or checkout pages, without completing the matching conversion, and suggest a next step for each. Use for a one-off review, or set up Lead alert rules so sales hears about these people as they happen. When a lead alert email has already arrived, use rightmessage-lead-alerts to research that person and recommend outreach.
 license: MIT
 compatibility: Requires a connected RightMessage MCP server with visitor (People) reads. Conversions that happen off-site need a tracked confirmation page, a goal, or a synced ESP/CRM field to be visible. Works with any Agent Skills-capable client.
 metadata:
   author: RightMessage
-  version: '0.2.0'
+  version: '0.2.1'
 ---
 
 # RightMessage high-intent visitors
@@ -19,6 +19,7 @@ Deliver a reviewed list, not automatic outreach, unless the owner approves a Lea
 - “Alert me when a known lead hits checkout and doesn't buy.”
 - “Which subscribers keep coming back to the integrations page?”
 - Do not use this to contact people automatically, except through a Lead alert rule the owner approved; do not enrich anonymous visitors with guessed identities, or export visitor data in bulk.
+- A lead alert email has already arrived and the owner wants a researched way to reach that person: use `rightmessage-lead-alerts`. If it is not installed, name it and hand over the email. This skill still does the batch review and the rule setup without it.
 
 ## Safety and prerequisites
 
@@ -113,6 +114,7 @@ For anything recurring, use RightMessage's Lead alerts instead of a schedule you
 - **`create-lead-alert-rule` takes effect immediately.** There is no draft or publish step, matched people count toward the project's monthly lead alert volume, and actions write to the email platform. Show the user the exact rule text and actions, and say that a broad rule can raise the project's monthly lead alert volume and price (the estimate appears a few minutes after saving, and the rule can be narrowed or paused). Create it only after a specific yes.
 - After saving, read the rule back. Its estimate of people per month (and whether the plan covers them) appears a few minutes later. Share it, and offer to adjust the wording if it's far from what the user expected.
 - `list-lead-alerts` shows who matched and why; `include_non_matches` shows why someone wasn't flagged. Test runs that replay past traffic are marked and send no email.
+- When one of those emails arrives and the owner wants a researched reply, hand the email to `rightmessage-lead-alerts`. If that skill is not installed, say to install it (`npx skills add rightmessage/mcp-skills --skill rightmessage-lead-alerts`) and pass the email along. Do not research and draft the outreach here; the next step in this skill stays the short suggestion in section 4.
 
 ## 6. Run it yourself when Lead alerts don't fit
 

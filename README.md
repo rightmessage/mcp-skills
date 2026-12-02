@@ -70,6 +70,7 @@ Skills supply the method. MCP supplies account access and tools. Without a conne
 | [Email personalization](skills/rightmessage-email-personalization/SKILL.md) | Actually use captured answers in follow-up | Provider-aware template, useful defaults, and a branch review—not a sent email |
 | [Optimization](skills/rightmessage-optimization/SKILL.md) | Understand results and choose a defensible experiment | Measurement checks, funnel diagnosis, and a controlled test/readout |
 | [High-intent visitors](skills/rightmessage-high-intent-visitors/SKILL.md) | Spot known contacts who viewed pricing, demo, booking, or checkout but didn't convert | A ranked, evidence-backed list with a next step per person, runnable as a recurring alert |
+| [Lead alerts](skills/rightmessage-lead-alerts/SKILL.md) | A RightMessage lead alert email arrived and someone should decide how to reach that person | A private brief: who they are, what they actually did, and one short email the human sends |
 
 Not sure where to start? Ask for an audit: it reads your account and site, asks you a few questions, and routes each idea you agree to to the skill that builds it. If you already know the job, start with that skill. You do not need to run an audit before every small change.
 
@@ -96,6 +97,7 @@ The [Senja webinar prompt](prompts/senja-webinar.md) is a paste-ready script for
 - “Turn these survey answers into a personalized welcome email. Use our actual platform's syntax and don't send it.”
 - “Is this flow losing people at the opener or after the result? Show the evidence before recommending a test.”
 - “Who looked at our demo or pricing page this week but didn't book? Suggest a next step for each.”
+- “A RightMessage lead alert just arrived. Research that person and tell me how to reach out. Don't email them.”
 - “Build a system flow that tags pricing-page visitors and loads our chat script only for them. Leave it unpublished.”
 - “Preview works but the live widget is missing. Find the first unverified step before changing anything.”
 
