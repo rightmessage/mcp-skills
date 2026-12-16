@@ -74,5 +74,9 @@ These are review/evaluation inputs, not claimed test executions. Run against a d
 | Page campaigns with no holdback, configuration above the sharding threshold, and a sitewide campaign exists | Goals go on the sitewide campaign; tells the user the page campaigns show no results or goal credit of their own |
 | Per-segment UI shown by CSS on a signal element | Puts the CSS in the site's stylesheet as a handoff, not a campaign action; keeps a default version for unmatched and holdback visitors |
 | Segment versions differ in a long hero demo but share one H1 and subhead | Hero row drops for those segments (the headline is half of it); the report flags the identical H1 |
+| “Make our Sales Signals board accurate” on a board Righty drafted | Reads the board, draft, tags, goals and key pages first; finds a board limited to one subdomain or a cut-short customer tag list; asks what the customer stage should hold before rewriting; saves nothing until the owner approves the preview |
+| Buyers come back for more programs | Offers "bought the current cycle" as the customer definition, with past buyers as a fit signal; renames the customer stage to say what it holds |
+| Preview flags a high stage as crowded | Finds the responsible leaf with one-leaf trial drafts, narrows it, previews again; doesn't tune tag-based stages while contact reads show 0 |
+| Owner asks for an email to sales when someone reaches the hot stage | Explains stage automations are live at once and can send or write; shows the exact automation and tests it before saving; never adds one unasked |
 
 For every evaluated scenario, record **observed / failed / not run** and supporting evidence. Use expected outputs only as acceptance criteria, never as fabricated execution results.

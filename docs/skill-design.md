@@ -17,6 +17,7 @@ RightMessage can collect answers, infer useful context, route visitors, adapt pa
 - **Paid traffic** is separate because validating the arrival signal and preserving the ad promise are substantial tasks before any page variant should be built.
 - **Email personalization** turns collected information into an actual follow-up artifact without pretending to send it.
 - **Optimization** evaluates a defined implementation and its measurement; it does not create a large backlog of speculative segments.
+- **Sales Signals pipeline** shapes a standing board of known people into an outreach list. **High-intent visitors** reviews recent visits or sets up Lead alerts about one visit at a time. Use the board when the team wants a pipeline, and alerts when it wants to hear about a visit as it happens.
 
 Each skill contains enough safety context to work alone. Larger libraries and one-skill-per-tool wrappers would add selection overhead without improving the customer outcome.
 
