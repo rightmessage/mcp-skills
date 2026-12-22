@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires an authorized RightMessage MCP connection for account work. Website deployment and ESP verification require separate access; otherwise deliver an explicit handoff.
 metadata:
   author: RightMessage
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # RightMessage quiz builder
@@ -24,7 +24,7 @@ Build backward from a useful result and its next step. A quiz is not finished wh
 1. Discover current tool names, resources, and schemas. Names below are canonical; clients may add prefixes or normalize punctuation.
 2. Call `list-projects`, select the exact project, and confirm it with `get-project-context`. If `list-projects` is unavailable, read `rightmessage://config/overview` or ask for the dashboard public project ID; do not guess IDs. Pass `project_id` explicitly on every project-scoped call.
 3. Read existing segment groups, questions, flows, forms/offers, widgets, integrations, and draft/published state. Reuse suitable objects; preserve other people's work.
-4. Read `get-survey-builder-guide` before construction, as methodology only: it still uses internal tool names (`list_dimensions`, `ask_user`, `manage_flow_split`), condition shorthand such as `hasSegment`, `action` instead of `type` in data actions, and `contentId` instead of `flow_id` for the widget. Live schemas govern. Read `get-quiz-results-page-guide` before creating resources for a separate results page.
+4. Read `get-survey-builder-guide` before construction, as methodology only: it still uses internal tool names (`list_dimensions`, `ask_user`, `manage_flow_split`), condition shorthand such as `hasSegment`, `action` instead of `type` in data actions, and `contentId` instead of `flow_id` for the widget. Live schemas govern, and section 3 replaces its question counts and branching patterns. Read `get-quiz-results-page-guide` before creating resources for a separate results page.
 5. Agree the result promise, actual offers, rubric, copy, capture/consent policy, placement, data writes, fallback, and authorized draft scope. A build request is not permission to publish or deploy a website.
 6. Record `list-config-versions` and relevant paginated `get-config-version-changes`. Inspect `compared_to`: each list compares a snapshot with its next state, not necessarily the full current draft against production. Reconcile all pending transitions/current resources or use dashboard review before publishing; stop if full scope is unknown.
 7. Keep new widgets explicitly `is_enabled=false` and new campaigns `is_active=false`. Read exact targets after mutations. Recheck the baseline before writes and reconcile concurrent changes.
@@ -114,8 +114,10 @@ Use the [quiz blueprint](templates/quiz-blueprint.md) throughout.
 
 - Start with an easy, relevant opener and short recognizable answers. Explain the visitor's benefit on the surrounding page.
 - Ask only what changes advice, eligibility, result, or next step. Several easy questions can derive one dimension; the conversation need not mirror the database.
-- Branch to relevant follow-ups rather than forcing everyone through every question. Do not impose an arbitrary universal question count.
-- Split on a question only when most of its answers lead to their own follow-up (say, 3–4 answers that each get one). When only one or a few answers of a longer list need something extra (a "None" among ten email platforms, say), ask the question without a split and follow it with a `yesno` condition on those answers (`segments` source, checked with `validate-condition`): `yes` holds what only they get, `no` stays empty, and everyone continues to the next step. Never leave per-answer branches empty, and never chain one condition per answer of the same question; that is a split.
+- If the user asks for a number of questions or a shape, build that, and give every question they asked for a use instead of cutting it. Mention any concern at most once, without pushing back. Otherwise judge the length case by case; there is no universal question count.
+- Branch like a hospital triage. Keep a main line of questions everyone answers, and open a follow-up path only when an answer warrants it. A follow-up can have sub-paths. Then return to the main line: put the next shared question once, right after the split screen, where every branch that doesn't end continues. Don't overload any path.
+- **Different answers open different follow-ups:** put answer paths on the question's screen. An answer that needs nothing extra keeps an empty path and goes straight to the next main-line question.
+- **One answer, or several that share a follow-up:** ask the question without a split and follow it with a `yesno` condition on those answers (`segments` source, checked with `validate-condition`). `yes` holds the follow-up, `no` stays empty, and everyone continues. Don't chain one condition per answer of the same question; that is a split.
 - Prefer single choice for one dominant route. Use multi-select only with explicit overlap, score contribution, and routing priority rules.
 - Keep optional free text later, as a `text`/`textarea` input question. Do not automatically transform arbitrary text into new segments.
 - Rating and NPS questions produce numbers, not segments or branches. Score or route on them through the `answers` condition source, and test the boundaries.

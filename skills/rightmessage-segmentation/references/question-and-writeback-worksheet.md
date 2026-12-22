@@ -7,7 +7,7 @@ Use the customer's approved assets and terminology. All IDs must come from the s
 
 | Decision | Fill before building |
 |---|---|
-| Survey type | New-subscriber survey (minimums apply), short feedback survey (exempt), or another survey; any agreed exception to the minimums |
+| Survey type | New-subscriber survey, short feedback survey, or another survey; any number of questions or shape the user asked for |
 | Entry | Post-opt-in confirmation or existing-list survey; actual page and widget placement |
 | Respondent benefit | What useful guidance appears immediately after answering? |
 | Existing promise | Download, confirmation, or access that must remain available without completing the survey |
@@ -27,30 +27,32 @@ Fictional context: a business teaches audience growth and selling. The named mat
 
 | Dimension | Reuse or ask | Display answer | Stable value example | Resulting action |
 |---|---|---|---|---|
-| Why: learning priority | Reuse a current trusted preference; otherwise Q1 | Attract new subscribers | `grow_list` | Growth branch: Q2, Q6 |
-| Why: learning priority | Same dimension | Turn subscribers into customers | `improve_sales` | Sales branch: Q3, Q4 |
-| Why: learning priority | Same dimension | I'm exploring | `explore` | Explore branch: Q5, Q6 |
-| Who: main channel | Q2, growth branch only | Search / Social media / Word of mouth | `search` / `social` / `referral` | Open the guide's recommendation with their channel |
-| Why: sales obstacle | Q3, sales branch only | Not enough interest / People don't buy / Pricing | `interest` / `closing` / `pricing` | Name the obstacle in the recommendation and choose the first follow-up email |
-| Who: offer type | Q4, sales branch only | Services / Digital products / Still deciding | `services` / `digital_products` / `undecided` | Choose the service, product, or planning guide |
-| Who: business stage | Q5, explore branch only | Just an idea / Getting started / Established | `idea` / `starting` / `established` | Point to the matching section of the resource index |
-| Who: implementation context | Q6, growth and explore branches | Just me / A team | `solo` / `team` | Growth: solo guide or team checklist. Explore: wording of the recommendation |
+| Why: learning priority | Reuse a current trusted preference; otherwise Q1 | Attract new subscribers | `grow_list` | Ask Q2; later, choose the growth guide or checklist |
+| Why: learning priority | Same dimension | Turn subscribers into customers | `improve_sales` | Ask Q3; later, choose a sales guide |
+| Why: learning priority | Same dimension | I'm exploring | `explore` | No follow-up; later, open the resource index |
+| Who: main channel | Q2, growth follow-up | Search / Social media / Word of mouth | `search` / `social` / `referral` | Open the guide's recommendation with their channel |
+| Who: offer type | Q3, sales follow-up | Services / Digital products / Still deciding | `services` / `digital_products` / `undecided` | Ask Q4 if they sell something; choose the service, product, or planning guide |
+| Why: sales obstacle | Q4, sub-path of Q3 | Not enough interest / People don't buy / Pricing | `interest` / `closing` / `pricing` | Name the obstacle in the recommendation |
+| Who: business stage | Q5, everyone | Just an idea / Getting started / Established | `idea` / `starting` / `established` | Choose the first follow-up email |
+| Who: implementation context | Q6, everyone | Just me / A team | `solo` / `team` | Growth: solo guide or team checklist. Others: wording of the recommendation |
 
 Reuse an existing equivalent field even if its name differs from the example. Do not create new fields merely to match this table.
-If an answer changes nothing in this business, replace the question with one that does. Don't keep it to reach a count.
+If an answer changes nothing in this business, find a use for it. Drop the question only if the user didn't ask for it.
 
 ## C. Exact conversation worksheet
 
-This example is a new-subscriber survey, so it meets the minimums in the skill: 6 distinct questions, 3 on every path before the call to action, 6 different pages, and a second answer split in two branches.
+This example is a new-subscriber survey built like a triage. Q1, Q5, and Q6 are the main line. Q2 and Q3 open only for the answers that warrant them, Q4 is a sub-path of Q3, and every path returns to the main line at Q5.
 
 | Key | Show when | Question | Choices | Continue to |
 |---|---|---|---|---|
-| Q1 | First; splits by answer | What would you like help with first? | Attract new subscribers; Turn subscribers into customers; I'm exploring | Growth: Q2. Sales: Q3. Exploring or any other answer: Q5 |
-| Q2 | Growth | How do most people find you today? | Search; Social media; Word of mouth | Q6 |
-| Q3 | Sales | What gets in the way of more sales? | Not enough interest; People don't buy; Pricing | Q4 |
-| Q4 | Sales; splits by answer | What do you sell? | Services; Digital products; Still deciding | Service, product, or planning guide; any other answer gets the planning guide |
-| Q5 | Exploring | Where is your business today? | Just an idea; Getting started; Established | Q6 |
-| Q6 | Growth, where it splits by answer; Exploring, where it doesn't | Who will put this into practice? | Just me; A team | Growth: solo guide or team checklist. Exploring: resource index |
+| Q1 | Everyone; splits by answer | What would you like help with first? | Attract new subscribers; Turn subscribers into customers; I'm exploring | Growth: Q2. Sales: Q3. Exploring or any other answer: Q5 |
+| Q2 | Growth | How do most people find you today? | Search; Social media; Word of mouth | Q5 |
+| Q3 | Sales; a condition follows it | What do you sell? | Services; Digital products; Still deciding | Services or digital products: Q4. Otherwise: Q5 |
+| Q4 | Sales, with something to sell | What gets in the way of more sales? | Not enough interest; People don't buy; Pricing | Q5 |
+| Q5 | Everyone, placed once after the Q1 screen | Where is your business today? | Just an idea; Getting started; Established | Q6 |
+| Q6 | Everyone | Who will put this into practice? | Just me; A team | Route on the saved answers to the call to action below |
+
+People who are exploring answer three questions, growth visitors four, and sales visitors four or five. That is enough to recommend something specific without a long path. If the user had asked for a different number, build that number.
 
 For each final route, write actual copy and a real approved destination:
 
@@ -63,7 +65,8 @@ For each final route, write actual copy and a real approved destination:
 | Still deciding | Choose what to sell before you work on selling it. | Read the offer-planning guide | This is also the unknown offer route |
 | Explore | Browse the starting points and choose what fits today. | Open the resource index | This is also the intentional unknown route |
 
-Build each question and each call to action as its own screen. Paths may rejoin a shared later screen after an answer split. Here Q6 sits in both the growth and explore branches because it leads to different pages in each. If both led to the same next step, place Q6 once, right after the Q1 screen: growth and explore would rejoin there, and sales visitors, whose branch ends in a call to action, wouldn't reach it.
+Build each question and each call to action as its own screen. After Q6, route on the Q1 answer with an `sg` node (`ask: false`): growth then checks Q6, sales checks Q3, and exploring or any other answer gets the resource index.
+The routes end on different pages because these audiences need different things. If everyone should end up in the same place, such as event registration, use one call to action after Q6 and skip the routing.
 A short feedback survey doesn't need this shape: list only the questions it needs, then a closing message.
 Keep free-text feedback out of automatic field-value routing unless the customer approves a separate classification design.
 Single-choice is appropriate here because there is one immediate recommendation. Multi-select questions can't split by answer; route with a condition after the screen. For multi-select designs, specify allowed combinations, primary-route priority, retained secondary interests, and storage representation.
@@ -101,7 +104,7 @@ If safe isolation is unavailable, stop before submission and hand the exact chec
 | Changed preference | Deliberately change Q1 in update mode | Exact new stable destination value; no contradictory current state |
 | Blank or skipped | Leave optional data blank | Prior valid destination data retained as specified |
 | Unknown value | Use a supported test state not in the map | General recommendation; no broken branch or accidental overwrite |
-| Every route | Exercise every answer at each split, plus each fallback | Correct copy, destination, stored values, and exclusions |
+| Every route | Exercise every answer at each split, condition, and router, plus each fallback | Correct copy, destination, stored values, and exclusions |
 | Multi-select, if used | Exercise valid combinations and conflicting choices | Agreed priority and complete provider-supported writeback |
 
 For each run record the entry path, device, fresh/returning state, test identity alias, expected behavior, actual evidence, and pass/fail/unverified status.

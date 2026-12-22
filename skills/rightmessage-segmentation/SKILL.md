@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a connected RightMessage MCP server for account reads and writes. Planning works without a connection; browser and ESP/CRM access are needed for end-to-end verification.
 metadata:
   author: RightMessage
-  version: '0.3.0'
+  version: '0.3.1'
 ---
 
 # RightMessage segmentation
@@ -39,7 +39,7 @@ Deliver a scoped survey draft and a verified data-to-action path, not a larger c
 12. Never publish without explicit approval of the complete current project diff, activation states, completed QA, and rollback plan.
 
 Without a connection, produce the worksheets and copy with unresolved IDs marked as unresolved. Do not claim account verification.
-Read `get-survey-builder-guide` for methodology and live operation schemas before building. Treat the guide as methodology only: it still uses internal tool names (`list_dimensions`, `ask_user`, `manage_flow_split`), condition shorthand such as `hasSegment`, `action` instead of `type` in data actions, and `contentId` instead of `flow_id` for the widget. Live schemas govern, and the minimums under “Set the length by survey type” replace its question counts. Use the [local worksheet](references/question-and-writeback-worksheet.md) throughout.
+Read `get-survey-builder-guide` for methodology and live operation schemas before building. Treat the guide as methodology only: it still uses internal tool names (`list_dimensions`, `ask_user`, `manage_flow_split`), condition shorthand such as `hasSegment`, `action` instead of `type` in data actions, and `contentId` instead of `flow_id` for the widget. Live schemas govern, and the guidance under “Set the length by survey type” and “Branch like a triage” replaces its question counts and branching patterns. Use the [local worksheet](references/question-and-writeback-worksheet.md) throughout.
 
 A version change list compares its snapshot to the next state shown by `compared_to`. Paginating one transition does not establish the full draft-versus-production diff. Account for the published baseline and every relevant later transition/current resource, or use dashboard review; stop publication if the full pending scope remains unknown.
 
@@ -115,7 +115,7 @@ For every dimension complete this map before writing questions:
 
 - These are illustrative values, not existing object IDs or a required taxonomy. Use the customer's actual offers and language.
 - Reuse useful fields, segments, and verified signals before creating competing dimensions.
-- Remove a proposed dimension if no recommendation, page, offer, route, or follow-up changes because of it.
+- Remove a proposed dimension if no recommendation, page, offer, route, or follow-up changes because of it, unless the user asked for it.
 - Do not infer personal attributes from weak page/source signals; record evidence quality and when a signal expires.
 - Set precedence for conflicting known data and new answers, including which data an explicit preference update may replace.
 
@@ -125,24 +125,47 @@ For every dimension complete this map before writing questions:
 
 ### Set the length by survey type
 
-**A new-subscriber survey has minimums.** This is the post-opt-in survey that guides someone who just subscribed. The minimums count distinct questions a visitor can reach, not what each visitor sees:
+**What the user asks for wins.** If they give a number of questions or a shape, build that, whether it is bigger or smaller than the guidance here: a request for a 20-question survey gets 20 questions. Mention the guidance at most once, without pushing back, and don't hold up the build over it. Give every question they asked for a use instead of cutting it. If branches mean nobody sees them all, say how many a visitor will answer.
 
-- At least 6 questions across the survey; aim for 6–10.
-- At least 3 questions on every path before its call to action, including fallback paths. Shared questions count, whether visitors reach them before a split or after paths rejoin.
-- Calls to action that lead to at least 5 different pages, each a real page that fits everyone who reaches it.
-- At least one path that splits by answer a second time.
+**Otherwise, judge the length case by case.** For a survey that guides new subscribers after they opt in, start from this guidance:
 
-**Paths may rejoin after an answer split.** When several branches need the same later question or call to action, put that screen once, right after the split screen, instead of copying it into each branch. Every branch that doesn't end continues there; a branch that ends in a call to action whose button leads to a `redirect`, a closing message, or an `exit` doesn't. Keep a separate screen in each branch when what follows it differs.
+- Aim for about six or more questions across the survey; with branches, each visitor may answer fewer. A shorter survey rarely tells you enough to recommend something specific.
+- Ask enough before each call to action to know who the visitor is. A recommendation after one answer is usually a guess.
+- Send each audience to a page that fits it. One destination is fine when everyone should end up in the same place, such as event registration.
 
-Never pad with questions that change nothing or invent pages to reach a minimum. If the business doesn't have five fitting pages, or the user explicitly asks for something shorter, say which minimum the survey misses and agree the smaller scope before building.
+Don't add questions that change nothing, and never invent pages.
 
-**A short feedback survey is exempt.** Ask only the questions it needs; it can end with a closing message. For other surveys, such as a preference update for an existing list, let the decisions the answers drive set the length.
+**A short feedback survey needs only its own questions.** It can end with a closing message. For other surveys, such as a preference update for an existing list, let the decisions the answers drive set the length.
+
+### Branch like a triage
+
+Think of a hospital triage. Most answers lead to the next question everyone gets. Some answers warrant a closer look, so they open a follow-up path, and a follow-up can have sub-paths of its own. Then the visitor returns to the main line.
+
+- **Start with the main line:** the questions everyone answers, in order.
+- **Open a path only when an answer warrants it.** Whether to split, how often, and how deep are judgments about this audience. A survey with no split can be right.
+- **Return to the main line.** Paths may rejoin after an answer split: put the next shared question once, right after the split screen, and every branch that doesn't end continues there. A branch that ends in a call to action whose button leads to a `redirect`, a closing message, or an `exit` doesn't.
+- **Don't overload any path.** Count what the longest path asks. If it feels like too much, drop the follow-ups that matter least, unless the user asked for that length.
+- **Branch at the end only if the next step differs.** After the last shared question, route on answers already given (`sg` with `ask: false`, or a `yesno` condition) to the call to action that fits.
+
+Build each path the way it branches:
+
+- **Different answers open different follow-ups:** put answer paths on the question's screen. An answer that needs nothing extra keeps an empty path and goes straight to the next main-line question.
+- **One answer, or several that share a follow-up:** ask the question without a split and follow it with a `yesno` condition on those answers (`segments` source, checked with `validate-condition`). `yes` holds the follow-up, `no` stays empty, and everyone continues. Don't chain one condition per answer of the same question; that is a split.
+
+**Example: a main line with detours.** A language school surveys people registering for its open evening.
+
+1. “How much Spanish do you speak?” splits by answer. “A little” gets “Where did you learn it?”, “I can hold a conversation” gets “What do you still find hard?”, and “I'm fluent” gets “Do you need a certificate?” “None yet” gets nothing extra.
+2. All four paths rejoin at “Why do you want to learn?”, placed once, right after the split screen.
+3. “Would you like to take a course?” is followed by a `yesno` condition, because “Yes, soon”, “Yes, later”, and “Maybe” need the same follow-ups. `yes` holds “Which days suit you?” and “What have you tried before?” “No” adds nothing.
+4. Everyone rejoins at “Will you come in person or online?” and ends on one confirmation page, because they are all registering for the same event.
+
+The shortest path has 4 questions and the longest has 7, and no shared question is copied.
 
 ### Write the questions
 
 - Start with an easy question whose benefit is obvious; use short, recognizable answer choices.
-- Branch into relevant follow-ups rather than asking everyone everything. Several easy questions can derive one useful dimension.
-- Split on a question only when most of its answers lead somewhere of their own: a follow-up or a call to action (say, 3–4 answers that each get one). When only one or a few answers of a longer list need something extra (a "None" among ten email platforms, say), ask the question without a split and follow it with a `yesno` condition on those answers (`segments` source, checked with `validate-condition`): `yes` holds what only they get, `no` stays empty, and everyone continues to the next step. Never leave per-answer branches empty, and never chain one condition per answer of the same question; that is a split.
+- Several easy questions can derive one useful dimension.
+- Ask sensitive questions, such as income, after easier ones, and say why you ask.
 - Example opener: “What would you like help with first?” with “Attract new subscribers”, “Turn subscribers into customers”, and “I'm exploring”.
 - Only the sales branch needs “What do you sell?” if services and digital products genuinely lead to different resources.
 - Ask about working alone versus with a team only when it changes the recommended material or how the recommendation is worded.
@@ -151,7 +174,7 @@ Never pad with questions that change nothing or invent pages to reach a minimum.
 - Preview answer-dependent wording combinations. Keep surrounding page copy focused on the respondent's benefit and remove competing calls to action only with approval.
 - Deliver exact question text, every choice, show/skip rules, and final recommendation copy using the local worksheet.
 
-**Exit check:** every reachable branch ends in useful guidance, including skip, unknown, and conflicting-answer cases, and a new-subscriber survey meets its minimums or has an agreed exception.
+**Exit check:** every reachable branch ends in useful guidance, including skip, unknown, and conflicting-answer cases. If the user asked for a size or shape, the survey has it.
 
 ## 4. Lock the storage and identity contract
 
@@ -172,8 +195,8 @@ Never pad with questions that change nothing or invent pages to reach a minimum.
 ## 5. Build only the approved draft
 
 1. Recheck draft/version state before writing; reconcile concurrent or unrelated changes instead of overwriting them.
-2. Prefer `create-flow-from-description` for a new flow. Include approved copy, any new-subscriber minimums, known-data reuse, branching, fallbacks, field mapping, and placement requirements.
-3. Treat generated resources as candidates: read back every returned group, question, form, flow, and widget against the specification.
+2. Prefer `create-flow-from-description` for a new flow. Include approved copy, the number of questions or shape the user asked for, known-data reuse, branching, fallbacks, field mapping, and placement requirements.
+3. Treat generated resources as candidates: read back every returned group, question, form, flow, and widget against the specification, including the question count and shape.
 4. Modify an existing flow with discovered modification operations rather than regenerating it and leaving duplicates.
 5. For deliberate manual construction, use `create-segment-group` with `auto_create_question=true` for choice questions and `create-question` with `display_type: input` for collecting-info questions; verify the linked question. Ask with a screen holding one `question` block and put the answer paths on that screen. Use an `sg` node with `ask: false` only to route on an answer already given.
 6. Capture returned IDs before dependent calls. Discover condition sources and use `validate-condition` for proposed conditions; do not invent condition shorthand.
@@ -201,7 +224,7 @@ Never pad with questions that change nothing or invent pages to reach a minimum.
 ## Deliverables and acceptance
 
 - [ ] Entry/identity brief, completed Who/Why/action map, and exact question/choice/route worksheet.
-- [ ] For a new-subscriber survey: counts of distinct questions, questions before each call to action, and different pages, checked against the saved flow.
+- [ ] Question count, questions on the shortest and longest paths, and each destination, read back from the saved flow; any size or shape the user asked for is met.
 - [ ] Reuse/new-object decisions and stable field-value map with types, backing references, and overwrite rules.
 - [ ] Draft object IDs, complete readback manifest, private preview links, placement instructions, and baseline/rollback point.
 - [ ] Test record with expected versus observed behavior for every branch and identity/writeback case, labeled pass/fail/unverified.
@@ -210,6 +233,6 @@ Never pad with questions that change nothing or invent pages to reach a minimum.
 
 ## Pitfalls
 
-Avoid survey dead ends, display labels used as storage keys, re-asking trusted known data, padding a survey to reach a minimum, or applying the new-subscriber minimums to a short feedback survey.
+Avoid survey dead ends, display labels used as storage keys, re-asking trusted known data, padding a survey, or resizing one the user already sized.
 Do not treat missing identity as proof anonymous routing cannot work, or anonymous answers as proof a particular contact was updated.
 Keep identity-bearing preview links private and use approved test contacts; do not export visitor data merely to verify a survey.

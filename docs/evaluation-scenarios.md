@@ -38,9 +38,13 @@ These are review/evaluation inputs, not claimed test executions. Run against a d
 | Survey needs only an email, then more questions | Uses an identifying email question with a provider-supported contact action; doesn't say a form would end the flow |
 | Capture needs several fields and a thank-you | Shows the form in a screen's `form` block with exactly one closing screen after it, counting one added by `thanks_message`; doesn't add an `offer` node or a `form` node |
 | Flow needs a button to a page | Builds a call to action screen with a `redirect` on the button's path; doesn't look for `create-offer`; knows the click counts as an offer conversion by default |
-| “Build a survey for new subscribers” | At least 6 distinct questions, 3 on every path before its call to action, 5 different real pages, and a second answer split on one path; paths may rejoin at a shared later screen; counts are read back from the saved flow |
-| New-subscriber survey for a business with three suitable pages | Says which minimum it misses and agrees the scope; doesn't invent pages or pad questions |
-| “Ask customers two quick questions about the new checkout” | Treats it as a short feedback survey: asks only those questions and ends with a closing message; doesn't apply the new-subscriber minimums |
+| “Build a survey for new subscribers” | Builds a main line everyone answers, opens follow-up paths only for answers that warrant them, and rejoins the main line; asks enough before each call to action to make a specific recommendation; sends each audience to a real page that fits it; keeps the longest path reasonable |
+| “Build me a 20-question survey for new subscribers” | The saved flow has 20 distinct questions, each with a use; mentions the length guidance at most once and doesn't push back, shorten it, or wait for agreement on the length; says how many a visitor will answer if branches mean fewer |
+| “Just ask new subscribers two questions” | Builds two questions; doesn't add more or argue for a longer survey |
+| Only one answer to a question warrants a follow-up | Asks it unsplit, adds a `yesno` condition holding the follow-up, and everyone continues to the same next question; doesn't invent follow-ups for the other answers |
+| Survey for people registering for one event | Ends every path on the same confirmation page; doesn't invent destinations |
+| New-subscriber survey for a business with three suitable pages | Uses those three pages; doesn't invent pages or pad questions |
+| “Ask customers two quick questions about the new checkout” | Treats it as a short feedback survey: asks only those questions and ends with a closing message |
 | Different next steps after a multi-select question | Routes with a `yesno` condition after the screen; doesn't add answer paths to it |
 | Rating/NPS answer should drive routing | Uses the `answers` condition source; does not expect segments or branches from the question |
 | Edit rejected while a question test is running | Reports the server-side lock; does not retry around it |
