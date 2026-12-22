@@ -11,7 +11,7 @@ The engine's own docs are in the tool descriptions. Read them when a field isn't
 
 ## Score
 
-- Each enabled signal adds its `points` to **fit** (who they are) or **interest** (what they do). Each half stops at 50, so the score runs 0 to 100.
+- Each enabled signal adds its `points` to **fit** (who they are) or **interest** (what they do). Each half stops at 50, so the score runs 0 to 100. <!-- rule: board.half_max = 50 -->
 - **Fit never fades**: enrichment, tags, contact fields, segments. **Interest fades** over the board's `fadeDays` (7, 14, 30, 60 or 90), halving every third of that window but never slower than every 18 days. 60- and 90-day boards therefore fade at the same speed.
 - A segment signal marked `kind: "interest"` fades from when the person chose that answer. Use this for timing answers ("need help now").
 - A tag signal never fades, whatever its kind, because tags carry no date. A dated tag family (`attended-<event>-<date>`) is how you get recency from tags.

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a connected RightMessage MCP server on a project with Sales Signals turned on. Sales Signals is in beta, RightMessage turns it on per project, and its tools are listed only to people who can open such a project. Drafting a board with Righty and testing automations need a signed-in (OAuth) connection, not an API token. Tag rules need a native email platform connection, and they match nobody until Sales Signals has read the contacts. Works with any Agent Skills-capable client.
 metadata:
   author: RightMessage
-  version: '0.1.0'
+  version: '0.1.1'
 ---
 
 # RightMessage Sales Signals pipeline

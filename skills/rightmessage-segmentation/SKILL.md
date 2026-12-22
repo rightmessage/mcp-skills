@@ -143,7 +143,7 @@ Think of a hospital triage. Most answers lead to the next question everyone gets
 
 - **Start with the main line:** the questions everyone answers, in order.
 - **Open a path only when an answer warrants it.** Whether to split, how often, and how deep are judgments about this audience. A survey with no split can be right.
-- **Return to the main line.** Paths may rejoin after an answer split: put the next shared question once, right after the split screen, and every branch that doesn't end continues there. A branch that ends in a call to action whose button leads to a `redirect`, a closing message, or an `exit` doesn't.
+- **Return to the main line.** Paths may rejoin after an answer split: put the next shared question once, right after the split screen, and every branch that doesn't end continues there. A branch that ends in a call to action whose button leads to a `redirect`, a closing message, or an `exit` doesn't. <!-- rule: survey.paths_may_rejoin = true -->
 - **Don't overload any path.** Count what the longest path asks. If it feels like too much, drop the follow-ups that matter least, unless the user asked for that length.
 - **Branch at the end only if the next step differs.** After the last shared question, route on answers already given (`sg` with `ask: false`, or a `yesno` condition) to the call to action that fits.
 

@@ -33,7 +33,8 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 - Core skills never depend on a specific optional integration; its steps belong in an add-on skill (`rightmessage-integration-*`). Two exceptions: built-in integrations whose tools ship in the core catalog (the ads report and segment revenue), used only when connected; and platform names given as examples ("a Shopify or other hosted checkout").
 - Verify tool names against the connected catalog and https://rightmessage.com/mcp.md. Never invent tools, results, benchmarks, or integration claims.
 - Account workflows must confirm the project, inspect before writing, preserve existing drafts, read changes back, and separate preview from live verification.
-- Releases bump `version` in `plugin.json`, `.claude-plugin/plugin.json`, and changed skills' metadata together.
+- Releases bump `version` in `plugin.json`, `.claude-plugin/plugin.json`, and changed skills' metadata together, plus the current release in CONTRIBUTING.md. Pushing the bump to `main` tags it `v<version>` (`.github/workflows/tag-release.yml`); never tag by hand, move a tag, or reuse a version.
+- `<!-- rule: … -->` comments mark rules RightMessage also checks in code. Keep each value in step with its sentence; see [CONTRIBUTING.md](CONTRIBUTING.md#rules-rightmessage-checks-in-code).
 
 ## Evaluation
 

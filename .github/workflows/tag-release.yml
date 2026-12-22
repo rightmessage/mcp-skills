@@ -1,0 +1,46 @@
+name: Tag release
+
+# A version bump that lands on main is a release: tag it v<version>, once.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Every push waits its turn, so a later push can't cancel or take over a release's tag.
+concurrency:
+  group: tag-release
+  queue: max
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag a new version
+        run: |
+          version=$(jq -er .version plugin.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::plugin.json version '$version' is not X.Y.Z"
+            exit 1
+          fi
+          if [ "$(jq -er .version .claude-plugin/plugin.json)" != "$version" ]; then
+            echo "::error::.claude-plugin/plugin.json and plugin.json have different versions"
+            exit 1
+          fi
+          if ! grep -qF "Current release: \`$version\`." CONTRIBUTING.md; then
+            echo "::error::CONTRIBUTING.md does not name $version as the current release"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already tagged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "v$version" -m "RightMessage skills $version"
+          git push origin "v$version"

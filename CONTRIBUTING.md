@@ -22,6 +22,14 @@ Keep this a small library of useful customer workflows, not a mirror of every MC
 - Read responses fully enough to check errors, pagination, returned IDs, and state. A successful transport response is not proof of a successful underlying tool call.
 - Avoid sprawling payload examples whose nested contracts cannot be verified. Discover schemas and conditions at runtime instead.
 
+## Rules RightMessage checks in code
+
+RightMessage's own assistant builds from these skills, and some of their rules are also checked in its code. Those rules carry a marker at the end of their line, such as `<!-- rule: board.half_max = 50 -->`.
+
+- When you change what a marked rule says, change its value in the same edit. RightMessage's build fails when a value disagrees with its code, so the two are changed together.
+- Don't remove or rename a marker without changing that code first.
+- RightMessage reads whole sections by heading. Renaming, adding or removing a `##` or `###` heading in the segmentation, quiz builder, smart CTAs or Sales Signals skills needs a matching change there.
+
 ## Safety review
 
 Every account workflow must confirm the project, inspect before writing, preserve existing drafts, read changes back, and distinguish preview from live verification.
@@ -43,4 +51,4 @@ Never use a customer's live account as a test fixture. Mutation testing requires
 
 ## Releases
 
-Bump `.claude-plugin/plugin.json` and changed skills' metadata versions for releases. Claude plugin update behavior is version-dependent; a commit alone is not a universal automatic-update guarantee. Review the public diff before pushing. Keep internal research and validation scratch artifacts outside this repository.
+Bump `version` in `plugin.json` and `.claude-plugin/plugin.json`, the current release above, and changed skills' metadata versions for releases. Pushing a new version to `main` releases it: the [Tag release](.github/workflows/tag-release.yml) workflow tags that commit `v<version>`, and fails if the two manifests or this file disagree. RightMessage's app picks up new versions from these tags, so never move or reuse one, and don't tag by hand. Claude plugin update behavior is version-dependent; a commit alone is not a universal automatic-update guarantee. Review the public diff before pushing. Keep internal research and validation scratch artifacts outside this repository.
