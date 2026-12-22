@@ -27,7 +27,7 @@ Record all weights, score bounds, threshold inclusivity, ties/priority, multi-se
 
 ## Flow and destination manifest
 
-Record actual group/question/segment/form/offer/flow/widget/campaign/goal IDs after creation, never placeholder IDs passed to tools. Assign/route the persistent result before the terminal form. Record widget binding, disabled/inactive states, page scope, embed/result page owner, fallback, and any external action needing separate approval.
+Record actual group/question/segment/form/flow/screen/widget/campaign/goal IDs after creation, never placeholder IDs passed to tools. Assign/route the persistent result before the screen that reveals it, including a form screen. Record what follows each form. Record widget binding, disabled/inactive states, page scope, embed/result page owner, fallback, and any external action needing separate approval.
 
 ## QA matrix
 

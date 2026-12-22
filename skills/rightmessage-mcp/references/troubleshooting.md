@@ -29,11 +29,12 @@ Check in this order:
 ## A flow skips a question or goes to the wrong result
 
 - Read `get-flow-summary`, not only `get-flow`'s flat nodes.
-- Check each asking segment-group node has a linked question and mapped answer options.
+- Check each question screen's `question` block names a question that exists, with mapped answer options. An `sg` node with `ask: false` only routes on an answer already given; it asks nothing.
+- Check where each answer and button path leads. A path that doesn't end continues at the step after the screen.
 - Verify ask-versus-route behavior, existing visitor segments, branch priority and rejoining paths.
 - Compare a fresh visitor with a previously answered visitor.
 - Check multi-select conflict rules, score accumulation, ties, zero scores, and threshold boundaries where relevant.
-- A form is represented by an offer node pointing at a form resource. Only supported message/redirect continuation should follow that form in its branch; don't assume later scoring/questions will run after submission.
+- A form is a `form` block on a screen. Steps after that screen run once the form is submitted, so a visitor who doesn't submit never reaches them unless the screen also has a button that skips the form. If nothing follows it, the flow ends without a thank-you.
 - A forced result preview does not prove the scoring path assigned that result.
 
 ## Answers missing from the email platform/CRM

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires an MCP-capable client and an authorized RightMessage connection for account operations. Browser or website-builder access is optional and separate.
 metadata:
   author: RightMessage
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # RightMessage MCP operations
@@ -25,7 +25,7 @@ For strategy questions, stay read-only and identify the desired business outcome
 
 1. Check the client's registered MCP servers, tools, and resources. Use `https://api.rightmessage.com/mcp/rightmessage` with Streamable HTTP; prefer hosted OAuth with the `mcp:use` scope. Follow the [current connection guide](https://rightmessage.com/mcp#setup) for the actual client.
 2. Use the client's secure credential UI/configuration for bearer-token fallback. Never ask the user to paste a token in chat, commit it, or put it in a preview URL. Installing this skill does not connect MCP.
-3. Read the `rightmessage://config/overview` resource to identify accessible projects. There is no assumed `list-projects` tool. If the client cannot read resources, use `set-active-project` / the auto-selected project and confirm its name and site with `get-project-context` before any write, or ask for the public project ID from RightMessage's dashboard/Tracking Snippet settings and verify it the same way.
+3. Call `list-projects` to see the accessible projects, choose one, and confirm its name and site with `get-project-context` before any write. If `list-projects` is unavailable, read the `rightmessage://config/overview` resource, or ask for the public project ID from RightMessage's dashboard/Tracking Snippet settings and verify it the same way.
 4. Confirm the project name and website. If several match, ask; never choose a production account by guesswork. Use `set-active-project` if useful, but still pass the exact `project_id` to project-scoped calls, even where optional.
 5. Discover current schemas before calling tools. Names below are canonical; clients may add prefixes or change hyphens to underscores. Never embed a particular connector's internal address. Never depend on administrator tools.
 6. Make a read-only call and inspect both the transport result and underlying MCP error/content. Catalog presence alone does not prove authentication works.
@@ -53,7 +53,7 @@ See [safety and recovery](references/safety-and-recovery.md) before publishing, 
 ## 3. Make a controlled draft change
 
 - Reuse matching resources. Read the affected objects and exact schema before writing. Use IDs returned by RightMessage, not labels or example IDs.
-- Build dependencies before references: segments/questions, offers/forms, flow, widget, and campaigns as required by the job. For a new multi-resource flow, inspect `create-flow-from-description`; verify its generated graph rather than assuming it followed the brief.
+- Build dependencies before references: segments/questions, forms, flow, widget, and campaigns as required by the job. For a new multi-resource flow, inspect `create-flow-from-description`; verify its generated graph rather than assuming it followed the brief.
 - Keep new campaigns `is_active=false` and widgets `is_enabled=false` during construction. These are construction safeguards, not the final activation plan.
 - Validate conditions with `list-condition-sources` and `validate-condition`. Do not promote shorthand from an older guide into a real payload.
 - Preserve complete replacement arrays. In particular, `update-campaign.changes` replaces all variants/actions; `update-segment-group.signals` replaces all signals. Merge against the latest read, not a stale partial list.
@@ -67,7 +67,7 @@ For tracking installation, get the exact script with `get-snippet-code`, inspect
 
 For a campaign, inspect real elements with `get-page-elements`, generate previews with `get-preview-url`, and check the requested audiences, original fallback, page exclusions, desktop/mobile, links, and forms. Use synthetic context where possible; preview URLs can contain identity data.
 
-For a flow, read `get-flow-summary` for branches and traversal; `get-flow` is a flat editing inventory. Verify linked questions, result/offer/form, widget binding and placement. Test fresh, known, unknown, and returning states relevant to the request.
+For a flow, read `get-flow-summary` for branches and traversal; `get-flow` is a flat editing inventory. Verify linked questions, results, forms, call to action destinations, widget binding and placement. Test fresh, known, unknown, and returning states relevant to the request.
 
 Forced previews demonstrate rendering, not natural signal detection or CRM writeback. Label those tests separately. Never say “live” because an object exists in a draft.
 

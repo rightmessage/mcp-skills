@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a connected RightMessage MCP server for account reads and writes. Planning works without a connection; browser and ESP/CRM access are needed for end-to-end verification.
 metadata:
   author: RightMessage
-  version: '0.2.1'
+  version: '0.3.0'
 ---
 
 # RightMessage segmentation
@@ -26,8 +26,8 @@ Deliver a scoped survey draft and a verified data-to-action path, not a larger c
 ## Access and safety preflight
 
 1. Discover this client's RightMessage tools, resources, and current input schemas; names may be namespaced or normalized.
-2. Read `rightmessage://config/overview`, select the intended public project, and confirm it with `get-project-context`.
-3. If resources are unavailable, ask for the dashboard's public project ID and confirm context. Do not invent `list-projects` or guess IDs.
+2. Call `list-projects`, select the intended project, and confirm it with `get-project-context`.
+3. If `list-projects` is unavailable, read `rightmessage://config/overview` or ask for the dashboard's public project ID, then confirm context. Do not guess IDs.
 4. Pass the exact `project_id` on every project-scoped call, including calls where it is optional.
 5. Read existing segment groups, questions, flows, widgets, and integrations before proposing new objects.
 6. Record the current draft and published baseline using `list-config-versions` and every page of `get-config-version-changes`.
@@ -39,7 +39,7 @@ Deliver a scoped survey draft and a verified data-to-action path, not a larger c
 12. Never publish without explicit approval of the complete current project diff, activation states, completed QA, and rollback plan.
 
 Without a connection, produce the worksheets and copy with unresolved IDs marked as unresolved. Do not claim account verification.
-Read `get-survey-builder-guide` for methodology and live operation schemas before building. Treat the guide as methodology only: its tool names (`list_dimensions`), its “dropdown” value (use `list`), and “Collect email = Form node” are out of date, and live schemas govern; use the [local worksheet](references/question-and-writeback-worksheet.md) throughout.
+Read `get-survey-builder-guide` for methodology and live operation schemas before building. Treat the guide as methodology only: it still uses internal tool names (`list_dimensions`, `ask_user`, `manage_flow_split`), condition shorthand such as `hasSegment`, `action` instead of `type` in data actions, and `contentId` instead of `flow_id` for the widget. Live schemas govern, and the minimums under “Set the length by survey type” replace its question counts. Use the [local worksheet](references/question-and-writeback-worksheet.md) throughout.
 
 A version change list compares its snapshot to the next state shown by `compared_to`. Paginating one transition does not establish the full draft-versus-production diff. Account for the published baseline and every relevant later transition/current resource, or use dashboard review; stop publication if the full pending scope remains unknown.
 
@@ -49,7 +49,7 @@ RightMessage questions either segment visitors or collect information. Confirm f
 
 | Kind | Build with | Shape |
 | --- | --- | --- |
-| Choice (segmenting) | `create-segment-group` with `auto_create_question=true`, or `create-question` linked to an existing group | `display_type` `buttons`, `image`, or `list` (dropdown); each option maps to a segment and can branch. Yes/No is a two-option choice preset. |
+| Choice (segmenting) | `create-segment-group` with `auto_create_question=true`, or `create-question` linked to an existing group | `display_type` `buttons`, `image`, `list` (dropdown), or `radio` (radio buttons, or checkboxes for multi-select, with a Next button); each option maps to a segment and can branch. Yes/No is a two-option choice preset. |
 | Collecting info (input) | `create-question` | `display_type: input`, an `input_type`, no segment group, empty options; settings in `input_settings` (camelCase keys). |
 
 - Input types: `text`, `textarea`, `number`, `email`, `phone`, `name`, `address`, `country`, `url`, `date`, `rating`, `nps`. Number covers plain, currency, and percentage through `input_settings.numberType`.
@@ -59,14 +59,34 @@ RightMessage questions either segment visitors or collect information. Confirm f
 - Map name and address parts with `input_settings.syncFieldMap` (part → field ID). Discover field IDs with `get-integration-data`; never guess them.
 - While a question split test is running, wording, answers, display, behavior, and Auto-Segment rules are locked server-side. A rejected save is expected; do not retry around it.
 
+## Screens and blocks
+
+Everything a visitor sees in a flow is a `screen` node built from `blocks`, shown in reading order. Read the live `create-flow-node` description for each block's exact keys before writing.
+
+| Screen | Blocks | What happens next |
+| --- | --- | --- |
+| Question | One `question` block. `questionId` is the segment group ID for a choice question and the question's own ID for an input question. Saving adds a heading and text that show the question's wording and description. | The visitor's answer path, or the step after the screen |
+| Form | `heading` and `text`, then a `form` block whose `offerId` is the form's ID | Submitting moves on to the next step |
+| Call to action | `heading`, `text`, and a `buttons` block, usually with one button | A `redirect` on the button's path |
+| Closing message | A `text` block with `moveOn: "never"` and no question, form, or buttons | The path ends |
+
+- **Other blocks:** `image`, `video`, `loader`, `countdown`, `divider`, `spacer`, `embed`, `html`, and `columns`. One screen can hold several questions and a form.
+- **`moveOn`:** `next` shows Next, except that a lone single-choice question answered with a click moves on at once. `confirm` always waits for Next. `never` shows no Next; use it with a form or buttons. `auto` moves on right away and can't be used with a question, form, or buttons.
+- **Answer paths** need a screen whose only input is one single-choice question. Set them in the screen's `split` when you create it with `create-flow-node`, or add them with the `enable_split` operation in `modify-flow`. `enable_split` adds no path for any other answer; when a screen needs one, create it with `{id: null, child: []}` last in `split`. Tool text may name `manage-flow-split`, which isn't in the public catalog. After a multi-select question, an input question, or a screen with several questions, use a `yesno` condition on the answers instead.
+- **Button paths:** each button has its own path, except a Dismiss button, which closes the widget. A path that doesn't end continues at the step after the screen.
+- **Conversions:** a button that leads straight to a `redirect` counts as an offer conversion by default, and `get-offer-performance` reports the screen. Set `offerConversionButtonIds` only to change which buttons count.
+- **Answer looks:** on a question block shown as buttons or cards, `design.answer` styles every answer and `answers.<segment ID>.design` styles one.
+- **Edits:** `update-flow-node` replaces a screen's whole `blocks` list. To change one block, use `update_block` in `modify-flow`.
+- **Older flows:** link offers can still be read and updated, but not created. The `offer`, `message`, and asking `sg` node types are saved as screens or rejected, so build the screen yourself. An `sg` node with `ask: false` still routes on an answer already given, without asking.
+
 ## Choosing a capture step
 
-Both options are valid; choose by what should happen after the email is collected.
+The flow can continue after either one. Choose by what the step has to show and do.
 
 | Use | When | Notes |
 | --- | --- | --- |
-| Email question with `input_settings.identify: true` | The conversation should continue after capture | Identifies the visitor mid-flow through the configured `contactAction` (contact, form, list, or tag, as the provider requires; for example Kit needs a form or tag, Mailchimp an audience). Later questions, routing, and offers can follow. Phone numbers never identify. |
-| Form (`create-form`) on an `offer` node | You want a heading and description around the capture, or a redirect onward after submission | A form is an `offer` node referencing the form, not a node of type `form`. It ends its branch: only a message or redirect can follow. Finish questions, scoring, assignment, and routing before it. |
+| Email question with `input_settings.identify: true` | You need only the email, asked as one more question in the conversation | Identifies the visitor mid-flow through the configured `contactAction` (contact, form, list, or tag, as the provider requires; for example Kit needs a form or tag, Mailchimp an audience). Phone numbers never identify. |
+| Form (`create-form`) in a screen's `form` block | You want several fields together, or the form's own delivery action | Submitting moves the visitor to the next step, so follow it with a closing screen, a `redirect`, or any later step. A form created with `thanks_message` or `redirect_url` brings that closing screen or redirect with it when you place it, so read the flow back before adding your own. Visitors who don't submit don't reach those steps, unless the screen also has a button that lets them skip. Assign results before the form if the form screen shows them. |
 
 - If consent is required, set `input_settings.consent.checkbox.enabled` and its label (and optionally `consent.disclosure`). An unticked checkbox records the answer with no ESP write or identification; test that case.
 - Verify identification and writeback with an approved test contact either way; configured identification is not verified identification.
@@ -91,7 +111,7 @@ For every dimension complete this map before writing questions:
 | Dimension | Known source or missing answer | Stable value | Action unlocked | Unknown behavior |
 |---|---|---|---|---|
 | Why: learning priority | Existing field, otherwise ask | Example: `grow_list` | Recommend the approved audience-building resource | Show the resource index |
-| Who: implementation context | Reuse a verified field if available | Example: `team` | Offer a shared checklist instead of a solo worksheet | Use the general checklist |
+| Who: implementation context | Reuse a verified field if available | Example: `team` | Offer the team checklist instead of the solo guide | Use the solo guide |
 
 - These are illustrative values, not existing object IDs or a required taxonomy. Use the customer's actual offers and language.
 - Reuse useful fields, segments, and verified signals before creating competing dimensions.
@@ -103,18 +123,35 @@ For every dimension complete this map before writing questions:
 
 ## 3. Write the conversation, not the storage schema
 
+### Set the length by survey type
+
+**A new-subscriber survey has minimums.** This is the post-opt-in survey that guides someone who just subscribed. The minimums count distinct questions a visitor can reach, not what each visitor sees:
+
+- At least 6 questions across the survey; aim for 6–10.
+- At least 3 questions on every path before its call to action, including fallback paths. Shared questions count, whether visitors reach them before a split or after paths rejoin.
+- Calls to action that lead to at least 5 different pages, each a real page that fits everyone who reaches it.
+- At least one path that splits by answer a second time.
+
+**Paths may rejoin after an answer split.** When several branches need the same later question or call to action, put that screen once, right after the split screen, instead of copying it into each branch. Every branch that doesn't end continues there; a branch that ends in a call to action whose button leads to a `redirect`, a closing message, or an `exit` doesn't. Keep a separate screen in each branch when what follows it differs.
+
+Never pad with questions that change nothing or invent pages to reach a minimum. If the business doesn't have five fitting pages, or the user explicitly asks for something shorter, say which minimum the survey misses and agree the smaller scope before building.
+
+**A short feedback survey is exempt.** Ask only the questions it needs; it can end with a closing message. For other surveys, such as a preference update for an existing list, let the decisions the answers drive set the length.
+
+### Write the questions
+
 - Start with an easy question whose benefit is obvious; use short, recognizable answer choices.
-- Branch into relevant follow-ups rather than imposing a fixed question count. Several easy questions can derive one useful dimension.
-- Split on a question only when most of its answers lead to their own follow-up (say, 3–4 answers that each get one). When only one or a few answers of a longer list need something extra (a "None" among ten email platforms, say), ask the question without a split and follow it with a `yesno` condition on those answers (`segments` source, checked with `validate-condition`): `yes` holds what only they get, `no` stays empty, and everyone continues to the next step. Never leave per-answer branches empty, and never chain one condition per answer of the same question; that is a split.
+- Branch into relevant follow-ups rather than asking everyone everything. Several easy questions can derive one useful dimension.
+- Split on a question only when most of its answers lead somewhere of their own: a follow-up or a call to action (say, 3–4 answers that each get one). When only one or a few answers of a longer list need something extra (a "None" among ten email platforms, say), ask the question without a split and follow it with a `yesno` condition on those answers (`segments` source, checked with `validate-condition`): `yes` holds what only they get, `no` stays empty, and everyone continues to the next step. Never leave per-answer branches empty, and never chain one condition per answer of the same question; that is a split.
 - Example opener: “What would you like help with first?” with “Attract new subscribers”, “Turn subscribers into customers”, and “I'm exploring”.
 - Only the sales branch needs “What do you sell?” if services and digital products genuinely lead to different resources.
-- Ask about working alone versus with a team only when it changes the recommended implementation material.
+- Ask about working alone versus with a team only when it changes the recommended material or how the recommendation is worded.
 - Prefer single choice for one dominant route; allow multi-select for genuinely independent interests with explicit priority, conflict, and storage rules.
 - Keep optional “Other” or free-text feedback later, as a `text`/`textarea` input question or a choice question's “Other” write-in; do not turn arbitrary prose into segments automatically.
 - Preview answer-dependent wording combinations. Keep surrounding page copy focused on the respondent's benefit and remove competing calls to action only with approval.
 - Deliver exact question text, every choice, show/skip rules, and final recommendation copy using the local worksheet.
 
-**Exit check:** every reachable branch ends in useful guidance, including skip, unknown, and conflicting-answer cases.
+**Exit check:** every reachable branch ends in useful guidance, including skip, unknown, and conflicting-answer cases, and a new-subscriber survey meets its minimums or has an agreed exception.
 
 ## 4. Lock the storage and identity contract
 
@@ -135,14 +172,14 @@ For every dimension complete this map before writing questions:
 ## 5. Build only the approved draft
 
 1. Recheck draft/version state before writing; reconcile concurrent or unrelated changes instead of overwriting them.
-2. Prefer `create-flow-from-description` for a new flow. Include approved copy, known-data reuse, branching, fallbacks, field mapping, and placement requirements.
-3. Treat generated resources as candidates: read back every returned group, question, offer/form, flow, and widget against the specification.
+2. Prefer `create-flow-from-description` for a new flow. Include approved copy, any new-subscriber minimums, known-data reuse, branching, fallbacks, field mapping, and placement requirements.
+3. Treat generated resources as candidates: read back every returned group, question, form, flow, and widget against the specification.
 4. Modify an existing flow with discovered modification operations rather than regenerating it and leaving duplicates.
-5. For deliberate manual construction, use `create-segment-group` with `auto_create_question=true` for choice questions and `create-question` with `display_type: input` for collecting-info questions; verify the linked question and asking-node settings.
+5. For deliberate manual construction, use `create-segment-group` with `auto_create_question=true` for choice questions and `create-question` with `display_type: input` for collecting-info questions; verify the linked question. Ask with a screen holding one `question` block and put the answer paths on that screen. Use an `sg` node with `ask: false` only to route on an answer already given.
 6. Capture returned IDs before dependent calls. Discover condition sources and use `validate-condition` for proposed conditions; do not invent condition shorthand.
 7. Preserve complete arrays on replacement-style updates, including the full `signals` array for `update-segment-group`.
-8. Choose the capture step using “Choosing a capture step” above: an identifying email question when the conversation continues, or `create-form` on an `offer` node when you want a heading/description or a redirect. Use `create-offer` for link CTAs.
-9. If a form is used, assign persistent results and finish routing before it; only a message or redirect may follow a form on its branch.
+8. Choose the capture step using “Choosing a capture step” above. Show a form with a `form` block and put a closing screen or the next step after it.
+9. Build each call to action as a screen with `heading`, `text`, and `buttons` blocks, and put a `redirect` on the button's path.
 10. Link a new disabled widget with `flow_id`, not `contentId`; record actual placement and any separately authorized website work.
 11. After ambiguous errors, inventory the draft before retrying. Do not delete or recreate objects blindly.
 12. Read `get-flow-summary` for traversal and branch behavior; flat `get-flow` inventory alone does not verify execution order.
@@ -164,6 +201,7 @@ For every dimension complete this map before writing questions:
 ## Deliverables and acceptance
 
 - [ ] Entry/identity brief, completed Who/Why/action map, and exact question/choice/route worksheet.
+- [ ] For a new-subscriber survey: counts of distinct questions, questions before each call to action, and different pages, checked against the saved flow.
 - [ ] Reuse/new-object decisions and stable field-value map with types, backing references, and overwrite rules.
 - [ ] Draft object IDs, complete readback manifest, private preview links, placement instructions, and baseline/rollback point.
 - [ ] Test record with expected versus observed behavior for every branch and identity/writeback case, labeled pass/fail/unverified.
@@ -172,6 +210,6 @@ For every dimension complete this map before writing questions:
 
 ## Pitfalls
 
-Avoid survey dead ends, display labels used as storage keys, re-asking trusted known data, or arbitrary survey-length rules.
+Avoid survey dead ends, display labels used as storage keys, re-asking trusted known data, padding a survey to reach a minimum, or applying the new-subscriber minimums to a short feedback survey.
 Do not treat missing identity as proof anonymous routing cannot work, or anonymous answers as proof a particular contact was updated.
 Keep identity-bearing preview links private and use approved test contacts; do not export visitor data merely to verify a survey.

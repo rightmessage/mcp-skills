@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a connected RightMessage MCP server for account reads and writes. Planning works without a connection. App catalog tools appear only after an integration is connected and may need a new chat.
 metadata:
   author: RightMessage
-  version: '0.1.0'
+  version: '0.1.1'
 ---
 
 # RightMessage System Flows
@@ -28,8 +28,8 @@ Keep this skill generic. Name a specific product only when that product's own ad
 ## Access and safety preflight
 
 1. Discover this client's RightMessage tools and current input schemas. Names below are canonical; clients may add prefixes or turn hyphens into underscores.
-2. Read `rightmessage://config/overview`, select the intended public project, and confirm it with `get-project-context`.
-3. If resources are unavailable, ask for the dashboard's public project ID and confirm context. Do not invent `list-projects` or guess IDs.
+2. Call `list-projects`, select the intended project, and confirm it with `get-project-context`.
+3. If `list-projects` is unavailable, read `rightmessage://config/overview` or ask for the dashboard's public project ID, then confirm context. Do not guess IDs.
 4. Pass the exact `project_id` on every project-scoped call, including calls where it is optional.
 5. Read existing flows with `list-flows` and `get-flow` before creating another one. Reuse a matching System Flow instead of adding a second copy.
 6. Record the current draft and published baseline using `list-config-versions` and every page of `get-config-version-changes`.
@@ -51,7 +51,7 @@ A version change list compares its snapshot to the next state shown by `compared
 3. Change the tree with `modify-flow` (preferred for several operations), `create-flow-node` (one insert), and `update-flow-node` (fields on an existing node). Call `get-flow-summary` first and use its UUIDs.
 4. Use `update-flow` to rename a flow or to set `is_system_flow` on a flow that was created without it. Replacing `definition` there overwrites the tree; prefer the node tools for edits.
 5. `update-flow-node` cannot set `_uuid`, `type`, `child`, `split`, `yes`, or `no`. Move structure with `create-flow-node`, `delete-flow-node`, or `move-flow-node`.
-6. Do not use `create-flow-from-description` for a System Flow. It builds questions, offers, and widget flows.
+6. Do not use `create-flow-from-description` for a System Flow. It builds screens, which need a widget.
 7. Do not create a widget to “attach” or “enable” a System Flow. System Flows run on page view once published.
 8. If `modify-flow` reports a partial failure, resend only the failed operations.
 
@@ -61,7 +61,7 @@ A version change list compares its snapshot to the next state shown by `compared
 
 ## Node types
 
-System Flows use action nodes only. Do not add `sg`, `offer`, or `message`; those need a widget and the builder rejects them here. There is no `load-script` node.
+System Flows use action nodes only. Do not add a `screen`: it needs a widget, so a System Flow can't show it, and a save that succeeds doesn't mean it will. The older `offer`, `message`, and asking `sg` types are saved as screens or rejected, so leave them out too. There is no `load-script` node.
 
 Read the live `create-flow-node` schema before writing. The fields below are the current contract.
 
@@ -166,7 +166,7 @@ If `connect-integration` or `list-connectable-integrations` is absent from the r
 ## Pitfalls
 
 Do not look for a System Flow toggle after publish, and do not create a disabled widget to hold the flow back.
-Do not put questions, offers, or messages in a System Flow.
+Do not put screens (questions, forms, calls to action, or messages) in a System Flow.
 Do not load third-party scripts from a node type that is not `code`.
 Do not send a webhook to an `http://` URL, and do not hide secrets in `customPayload` or in `code`.
 Do not treat an embed snapshot as checked against the upstream app; the write only checks the local connection.

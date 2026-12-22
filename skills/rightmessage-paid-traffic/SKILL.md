@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires an authorized RightMessage MCP connection for account operations. Real click-URL evidence and browser access are needed for routing QA. Ad-platform access is separate and optional.
 metadata:
   author: RightMessage
-  version: '0.3.0'
+  version: '0.3.1'
 ---
 
 # Paid-traffic message matching
@@ -22,7 +22,7 @@ Follow through on the ad's promise on one existing landing page. Do not clone a 
 ## Safety and prerequisites
 
 1. Discover registered tools/resources and current schemas; names below are canonical lookup labels.
-2. Resolve the exact public project through `rightmessage://config/overview` and confirm `get-project-context`. If resources cannot be read, request the dashboard public project ID; do not guess or invent `list-projects`. Pass `project_id` explicitly on project-scoped calls.
+2. Call `list-projects`, select the exact project, and confirm it with `get-project-context`. If `list-projects` is unavailable, read `rightmessage://config/overview` or request the dashboard public project ID; do not guess. Pass `project_id` explicitly on project-scoped calls.
 3. Read campaigns, segments, goals, integrations used for exclusions, and pending/published state before proposing changes.
 4. Capture `list-config-versions` and paginated `get-config-version-changes`. Inspect `compared_to`: a snapshot-to-next-state transition is not automatically the entire draft-versus-production diff. Account for all pending transitions/current resources or use dashboard review; unknown full scope blocks publication.
 5. Agree one destination, meaningful treatments, signals, exclusions, goal, copy, and draft scope. Keep new campaigns explicitly `is_active=false` and any new widgets `is_enabled=false`.

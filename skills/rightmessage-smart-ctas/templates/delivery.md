@@ -37,7 +37,7 @@ Keep the account-specific copy private; remove contact data and sensitive URLs b
 
 - Baseline version and existing unrelated draft changes:
 - Complete flow-summary tree checked:
-- Questions linked and routing before terminal forms:
+- Questions linked; each call to action button's `redirect`; the step after each form:
 - Widget `flow_id` and verified `is_enabled=false`:
 - Placement instructions and any unverified embed dependency:
 

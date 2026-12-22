@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a connected RightMessage MCP server. list-apps and get-app-resources appear only after an integration is connected and may need a new chat. Tagging testimonials requires Senja's own MCP at https://mcp.senja.io.
 metadata:
   author: RightMessage
-  version: '0.1.0'
+  version: '0.1.1'
 ---
 
 # RightMessage Senja
@@ -61,7 +61,7 @@ Build the System Flow with the system-flows skill. On each branch, add an `embed
 
 Pick the widget with a `yesno` (or a chain of them) on the segment from `list-condition-sources`, then `validate-condition` before saving. One branch, one Senja widget. Give unknown and unmatched visitors a single agreed fallback widget or an `exit`. Do not stack every widget on every visitor.
 
-The survey that creates those segments is a normal flow with a widget, built with `rightmessage-segmentation`. Keep it out of the System Flow. System Flows reject `sg`, `offer`, and `message` nodes.
+The survey that creates those segments is a normal flow with a widget, built with `rightmessage-segmentation`. Keep it out of the System Flow. System Flows have no widget, so they can't show a `screen`.
 
 Illustrative branch, not a real id:
 

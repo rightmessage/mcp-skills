@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Any Agent Skills-compatible client. A live RightMessage MCP connection is required for account operations; browser access or user-run checks are needed for visual and functional QA. Segment-fit scoring needs a browser the agent can run JavaScript in and Node 18 or later."
 metadata:
   author: "RightMessage"
-  version: '0.5.4'
+  version: '0.5.5'
 ---
 
 # Website personalization
@@ -27,7 +27,7 @@ Every page job starts and ends with a **segment-fit score**: how much of the pag
 
 ## Inputs and safety preflight
 
-1. Resolve the exact public project ID from the MCP resource `rightmessage://config/overview`; there is no `list-projects` tool. If resources are unavailable, ask for the dashboard's public project ID and confirm it with `get-project-context`.
+1. Call `list-projects`, select the exact project, and confirm it with `get-project-context`. If `list-projects` is unavailable, read `rightmessage://config/overview` or ask for the dashboard's public project ID and confirm it the same way.
 2. Discover the connected client's live tool names and input schemas; names can be namespaced or normalized. Pass the exact `project_id` on every project-scoped operation, including where optional. Never guess IDs, fields, or condition syntax.
 3. Establish one real target URL, the visitor's intended next step, available audience evidence, approved claims/proof, and the confirmed-success outcome. Retrieve authorized context before asking for missing inputs.
 4. Read relevant campaigns, segments, goals, and dependencies. Capture `list-config-versions` and every page of `get-config-version-changes`; retain the baseline and existing draft work, including unrelated changes.

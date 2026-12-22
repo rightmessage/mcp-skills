@@ -7,6 +7,7 @@ Use the customer's approved assets and terminology. All IDs must come from the s
 
 | Decision | Fill before building |
 |---|---|
+| Survey type | New-subscriber survey (minimums apply), short feedback survey (exempt), or another survey; any agreed exception to the minimums |
 | Entry | Post-opt-in confirmation or existing-list survey; actual page and widget placement |
 | Respondent benefit | What useful guidance appears immediately after answering? |
 | Existing promise | Download, confirmation, or access that must remain available without completing the survey |
@@ -26,36 +27,46 @@ Fictional context: a business teaches audience growth and selling. The named mat
 
 | Dimension | Reuse or ask | Display answer | Stable value example | Resulting action |
 |---|---|---|---|---|
-| Why: learning priority | Reuse a current trusted preference; otherwise Q1 | Attract new subscribers | `grow_list` | Recommend the audience-building starter guide |
-| Why: learning priority | Same dimension | Turn subscribers into customers | `improve_sales` | Ask Q2, then recommend a relevant sales guide |
-| Why: learning priority | Same dimension | I'm exploring | `explore` | Offer the resource index without extra questions |
-| Offer context | Ask Q2 only if it changes the material | Services / Digital products / Still deciding | `services` / `digital_products` / `undecided` | Select the matching guide or a general planning resource |
-| Who: implementation context | Optional Q3, only where delivery differs | Just me / A team | `solo` / `team` | Show a solo worksheet or shared checklist |
+| Why: learning priority | Reuse a current trusted preference; otherwise Q1 | Attract new subscribers | `grow_list` | Growth branch: Q2, Q6 |
+| Why: learning priority | Same dimension | Turn subscribers into customers | `improve_sales` | Sales branch: Q3, Q4 |
+| Why: learning priority | Same dimension | I'm exploring | `explore` | Explore branch: Q5, Q6 |
+| Who: main channel | Q2, growth branch only | Search / Social media / Word of mouth | `search` / `social` / `referral` | Open the guide's recommendation with their channel |
+| Why: sales obstacle | Q3, sales branch only | Not enough interest / People don't buy / Pricing | `interest` / `closing` / `pricing` | Name the obstacle in the recommendation and choose the first follow-up email |
+| Who: offer type | Q4, sales branch only | Services / Digital products / Still deciding | `services` / `digital_products` / `undecided` | Choose the service, product, or planning guide |
+| Who: business stage | Q5, explore branch only | Just an idea / Getting started / Established | `idea` / `starting` / `established` | Point to the matching section of the resource index |
+| Who: implementation context | Q6, growth and explore branches | Just me / A team | `solo` / `team` | Growth: solo guide or team checklist. Explore: wording of the recommendation |
 
 Reuse an existing equivalent field even if its name differs from the example. Do not create new fields merely to match this table.
-If services and digital products would receive the same guidance, remove Q2. If the solo/team materials do not differ, remove Q3.
+If an answer changes nothing in this business, replace the question with one that does. Don't keep it to reach a count.
 
 ## C. Exact conversation worksheet
 
+This example is a new-subscriber survey, so it meets the minimums in the skill: 6 distinct questions, 3 on every path before the call to action, 6 different pages, and a second answer split in two branches.
+
 | Key | Show when | Question | Choices | Continue to |
 |---|---|---|---|---|
-| Q1 | Priority is unknown, or deliberate update mode | What would you like help with first? | Attract new subscribers; Turn subscribers into customers; I'm exploring | Growth result; Q2; resource index respectively |
-| Q2 | Priority is sales and relevant offer context is unknown | What do you sell? | Services; Digital products; Still deciding | Service guide; product guide; general planning guide |
-| Q3 | A selected guide has genuinely different solo/team implementation materials, and context is unknown | Who will put this into practice? | Just me; A team | Matching worksheet or checklist alongside the selected guide |
-| Q4 | Optional feedback after useful routing information is collected | Is there something else you hoped we could help with? | Optional free text, with a clear skip | Same chosen recommendation; no automatic taxonomy changes |
+| Q1 | First; splits by answer | What would you like help with first? | Attract new subscribers; Turn subscribers into customers; I'm exploring | Growth: Q2. Sales: Q3. Exploring or any other answer: Q5 |
+| Q2 | Growth | How do most people find you today? | Search; Social media; Word of mouth | Q6 |
+| Q3 | Sales | What gets in the way of more sales? | Not enough interest; People don't buy; Pricing | Q4 |
+| Q4 | Sales; splits by answer | What do you sell? | Services; Digital products; Still deciding | Service, product, or planning guide; any other answer gets the planning guide |
+| Q5 | Exploring | Where is your business today? | Just an idea; Getting started; Established | Q6 |
+| Q6 | Growth, where it splits by answer; Exploring, where it doesn't | Who will put this into practice? | Just me; A team | Growth: solo guide or team checklist. Exploring: resource index |
 
 For each final route, write actual copy and a real approved destination:
 
 | Route | Example visible copy | Primary action | Missing-data treatment |
 |---|---|---|---|
-| Growth | Start with a practical plan for attracting your next subscribers. | Read the audience-building guide | Resource index if the guide is unavailable |
-| Services | Focus your next step on turning interest into a service conversation. | Read the service-sales guide | General sales guide if offer context is unknown |
-| Products | Start with the product-sales guide that matches your goal. | Read the product-sales guide | General sales guide if offer context is unknown |
+| Growth, solo | Start with a practical plan for attracting your next subscribers. | Read the audience-building guide | Same guide if Q6 is unknown |
+| Growth, team | Give your team one shared plan for attracting subscribers. | Open the team checklist | Not reached without a Q6 answer |
+| Services | Focus your next step on turning interest into a service conversation. | Read the service-sales guide | Planning guide if offer type is unknown |
+| Products | Start with the product-sales guide that matches your goal. | Read the product-sales guide | Planning guide if offer type is unknown |
+| Still deciding | Choose what to sell before you work on selling it. | Read the offer-planning guide | This is also the unknown offer route |
 | Explore | Browse the starting points and choose what fits today. | Open the resource index | This is also the intentional unknown route |
 
-Define Q3/Q4 insertion and branch return points explicitly; do not assume a table row is an executable flow node.
+Build each question and each call to action as its own screen. Paths may rejoin a shared later screen after an answer split. Here Q6 sits in both the growth and explore branches because it leads to different pages in each. If both led to the same next step, place Q6 once, right after the Q1 screen: growth and explore would rejoin there, and sales visitors, whose branch ends in a call to action, wouldn't reach it.
+A short feedback survey doesn't need this shape: list only the questions it needs, then a closing message.
 Keep free-text feedback out of automatic field-value routing unless the customer approves a separate classification design.
-Single-choice is appropriate here because there is one immediate recommendation. For multi-select designs, specify allowed combinations, primary-route priority, retained secondary interests, and storage representation.
+Single-choice is appropriate here because there is one immediate recommendation. Multi-select questions can't split by answer; route with a condition after the screen. For multi-select designs, specify allowed combinations, primary-route priority, retained secondary interests, and storage representation.
 
 ## D. Field contract, one row per destination
 
@@ -90,7 +101,7 @@ If safe isolation is unavailable, stop before submission and hand the exact chec
 | Changed preference | Deliberately change Q1 in update mode | Exact new stable destination value; no contradictory current state |
 | Blank or skipped | Leave optional data blank | Prior valid destination data retained as specified |
 | Unknown value | Use a supported test state not in the map | General recommendation; no broken branch or accidental overwrite |
-| Every route | Exercise each Q1/Q2/Q3 combination that is reachable | Correct copy, destination, stored values, and exclusions |
+| Every route | Exercise every answer at each split, plus each fallback | Correct copy, destination, stored values, and exclusions |
 | Multi-select, if used | Exercise valid combinations and conflicting choices | Agreed priority and complete provider-supported writeback |
 
 For each run record the entry path, device, fresh/returning state, test identity alias, expected behavior, actual evidence, and pass/fail/unverified status.
